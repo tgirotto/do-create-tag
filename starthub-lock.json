@@ -1,172 +1,57 @@
 {
-  "name": "do-create-droplet",
-  "description": "Create a new droplet in Digital Ocean",
+  "name": "do-create-tag",
+  "description": "Create a new tag in Digital Ocean",
   "version": "0.0.1",
   "kind": "composition",
   "manifest_version": 1,
-  "repository": "github.com/tgirotto/do-create-droplet",
+  "repository": "github.com/tgirotto/do-create-tag",
   "license": "MIT",
   "inputs": [
     {
-      "name": "droplet_config",
-      "type": "DigitalOceanDropletConfig",
+      "name": "tag_config",
+      "type": "DigitalOceanTagConfig",
       "required": true
     }
   ],
   "steps": {
-    "create_droplet": {
+    "create_tag": {
       "uses": "starthubhq/http-post-wasm:0.0.1",
-      "types": {
-        "HttpHeaders": {
-          "Content-Type": "string",
-          "Authorization": "string"
-        },
-        "HttpResponse": {
-          "status": "number",
-          "body": "object"
-        },
-        "HttpBody": "object"
-      },
       "inputs": [
+        "https://api.digitalocean.com/v2/tags",
         {
-          "name": "url",
-          "type": "string",
-          "value": "https://api.digitalocean.com/v2/droplets"
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{inputs[0].api_token}}"
         },
         {
-          "name": "headers",
-          "type": "HttpHeaders",
-          "value": {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer {{inputs[0].api_token}}"
-          }
-        },
-        {
-          "name": "body",
-          "type": "object",
-          "value": {
-            "name": "{{inputs[0].name}}",
-            "region": "{{inputs[0].region}}",
-            "size": "{{inputs[0].size}}",
-            "image": "{{inputs[0].image}}",
-            "backups": "{{inputs[0].backups}}",
-            "ipv6": "{{inputs[0].ipv6}}",
-            "monitoring": "{{inputs[0].monitoring}}",
-            "tags": "{{inputs[0].tags}}",
-            "user_data": "{{inputs[0].user_data}}"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "response",
-          "type": "HttpResponse"
+          "name": "{{inputs[0].name}}"
         }
       ]
     }
   },
   "outputs": [
     {
-      "name": "droplet",
-      "type": "DigitalOceanDroplet",
+      "name": "tag",
+      "type": "DigitalOceanTag",
       "value": {
-        "id": "{{steps.create_droplet.outputs[0].body.droplet.id}}",
-        "name": "{{steps.create_droplet.outputs[0].body.droplet.name}}",
-        "memory": "{{steps.create_droplet.outputs[0].body.droplet.memory}}",
-        "vcpus": "{{steps.create_droplet.outputs[0].body.droplet.vcpus}}",
-        "disk": "{{steps.create_droplet.outputs[0].body.droplet.disk}}",
-        "locked": "{{steps.create_droplet.outputs[0].body.droplet.locked}}",
-        "status": "{{steps.create_droplet.outputs[0].body.droplet.status}}",
-        "kernel": "{{steps.create_droplet.outputs[0].body.droplet.kernel}}",
-        "created_at": "{{steps.create_droplet.outputs[0].body.droplet.created_at}}",
-        "features": "{{steps.create_droplet.outputs[0].body.droplet.features}}",
-        "backup_ids": "{{steps.create_droplet.outputs[0].body.droplet.backup_ids}}",
-        "snapshot_ids": "{{steps.create_droplet.outputs[0].body.droplet.snapshot_ids}}",
-        "image": "{{steps.create_droplet.outputs[0].body.droplet.image}}",
-        "size": "{{steps.create_droplet.outputs[0].body.droplet.size}}",
-        "size_slug": "{{steps.create_droplet.outputs[0].body.droplet.size_slug}}",
-        "networks": "{{steps.create_droplet.outputs[0].body.droplet.networks}}",
-        "region": "{{steps.create_droplet.outputs[0].body.droplet.region}}",
-        "tags": "{{steps.create_droplet.outputs[0].body.droplet.tags}}",
-        "volume_ids": "{{steps.create_droplet.outputs[0].body.droplet.volume_ids}}",
-        "vpc_uuid": "{{steps.create_droplet.outputs[0].body.droplet.vpc_uuid}}"
+        "name": "{{steps.create_tag.outputs[0].body.tag.name}}",
+        "resources": "{{steps.create_tag.outputs[0].body.tag.resources}}"
       }
     }
   ],
   "types": {
-    "DigitalOceanDropletConfig": {
-      "api_token": {
-        "description": "Digital Ocean API token",
-        "type": "string",
-        "required": true
-      },
-      "name": {
-        "description": "Name of the droplet",
-        "type": "string",
-        "required": true
-      },
-      "region": {
-        "description": "Region where the droplet will be created (e.g., 'nyc1', 'sfo2')",
-        "type": "string",
-        "required": true
-      },
-      "size": {
-        "description": "Size of the droplet (e.g., 's-1vcpu-1gb', 's-1vcpu-2gb')",
-        "type": "string",
-        "required": true
-      },
-      "image": {
-        "description": "Image ID or slug for the droplet (e.g., 'ubuntu-20-04-x64')",
-        "type": "string",
-        "required": true
-      },
-      "backups": {
-        "description": "Enable backups for the droplet",
-        "type": "boolean",
-        "required": false
-      },
-      "ipv6": {
-        "description": "Enable IPv6 for the droplet",
-        "type": "boolean",
-        "required": false
-      },
-      "monitoring": {
-        "description": "Enable monitoring for the droplet",
-        "type": "boolean",
-        "required": false
-      },
-      "tags": {
-        "description": "Tags to apply to the droplet",
-        "type": "array",
-        "required": false
-      },
-      "user_data": {
-        "description": "User data script to run on droplet creation",
-        "type": "string",
-        "required": false
-      }
+    "DigitalOceanTagConfig": {
+      "api_token": "string",
+      "name": "string"
     },
-    "DigitalOceanDroplet": {
-      "id": "number",
+    "DigitalOceanTag": {
       "name": "string",
-      "memory": "number",
-      "vcpus": "number",
-      "disk": "number",
-      "locked": "boolean",
-      "status": "string",
-      "kernel": "object",
-      "created_at": "string",
-      "features": "array",
-      "backup_ids": "array",
-      "snapshot_ids": "array",
-      "image": "object",
-      "size": "object",
-      "size_slug": "string",
-      "networks": "object",
-      "region": "object",
-      "tags": "array",
-      "volume_ids": "array",
-      "vpc_uuid": "string"
+      "resources": "object"
     }
-  }
+  },
+  "permissions": {
+    "net": ["http", "https"]
+  },
+  "mirrors": [
+    "https://api.starthub.so/storage/v1/object/public/artifacts/std/do-create-tag/0.0.1/artifact.zip"
+  ]
 }
